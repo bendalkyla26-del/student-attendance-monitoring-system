@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login · Attendance Monitor</title>
+    <meta
+      name="description"
+      content="Sign in to the Student Attendance Monitoring System administrator dashboard."
+    />
+    <script>
+      try {
+        var sess = JSON.parse(localStorage.getItem('sams_session') || 'null');
+        if (sess && sess.authenticated) {
+          window.location.replace('index.html');
+        }
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="login" class="login-page">
+    <main class="login-card" aria-labelledby="loginHeading">
+      <div class="login-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Attendance Monitor</div>
+          <div class="brand-subtitle">Student Attendance Monitoring System</div>
+        </div>
+      </div>
+
+      <div>
+        <h1 class="login-heading" id="loginHeading">Sign in to your account</h1>
+        <p class="login-subtext">Enter your administrator credentials to access the dashboard.</p>
+      </div>
+
+      <div id="loginError" class="login-error" role="alert" aria-live="polite"></div>
+
+      <form id="loginForm" class="login-form" novalidate>
+        <div class="form-field">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input
+            type="text"
+            id="loginUsername"
+            class="form-control"
+            placeholder="Enter username"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="loginPassword"
+              class="form-control"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              id="togglePasswordBtn"
+              class="password-toggle"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary login-submit">
+          Login
+        </button>
+      </form>
+
+      <div class="login-footer-note">
+        <span>Test account</span>
+        <span class="mono">admin / admin123</span>
+      </div>
+    </main>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

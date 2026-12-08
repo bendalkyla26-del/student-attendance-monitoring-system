@@ -1,0 +1,6 @@
+{
+  "name": "Student Attendance Monitoring System",
+  "description": "A web-based Student Attendance Monitoring System for managing student rosters, daily attendance, and printable CSV attendance reports using LocalStorage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

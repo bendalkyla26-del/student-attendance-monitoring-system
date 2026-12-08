@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance · Student Attendance Monitoring System</title>
+    <meta
+      name="description"
+      content="Mark daily student attendance as Present, Absent, or Late with duplicate prevention, automatic saving, editing, and undo."
+    />
+    <script>
+      try {
+        var sess = JSON.parse(localStorage.getItem('sams_session') || 'null');
+        if (!sess || !sess.authenticated) {
+          window.location.replace('login.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="attendance">
+    <div class="app-shell">
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Attendance Monitor</div>
+            <div class="brand-subtitle">Academic Registry</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Workspace</div>
+          <a href="index.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="students.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Students</span>
+          </a>
+          <a href="attendance.html" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Attendance</span>
+          </a>
+          <a href="reports.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            <span>Reports</span>
+          </a>
+          <a href="import.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Import CSV</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div>
+            <div class="sidebar-footer-title" id="sidebarUserLabel">Signed in as admin</div>
+            <div>Saved automatically in browser storage</div>
+          </div>
+          <button type="button" class="btn-logout" id="logoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle navigation menu">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-title-group">
+              <div class="topbar-title">Attendance Management</div>
+              <div class="topbar-breadcrumb">
+                <span>Student Attendance Monitoring System</span>
+                <span aria-hidden="true">/</span>
+                <span>Attendance</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="live-clock" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span id="liveClock" class="mono">--</span>
+            </div>
+            <button type="button" class="btn btn-secondary" id="undoLatestBtn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7v6h6" />
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+              </svg>
+              <span>Undo Latest</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-heading">Daily Attendance Roll</h1>
+              <p class="page-subheading">
+                Entries save automatically and duplicate records for the same student and date are prevented.
+              </p>
+            </div>
+            <div class="page-actions">
+              <span class="cell-muted tabular-nums" id="attendanceInlineSummary">0 present · 0 absent · 0 late</span>
+            </div>
+          </div>
+
+          <section class="card">
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <input
+                  type="date"
+                  id="attendanceDateInput"
+                  class="date-control"
+                  aria-label="Select attendance date"
+                />
+
+                <div class="input-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="attendanceSearchInput"
+                    class="form-control"
+                    placeholder="Search Student ID or Name..."
+                    aria-label="Search students for attendance"
+                  />
+                </div>
+              </div>
+
+              <div class="filter-tabs" id="attendanceStatusFilter" role="group" aria-label="Filter by attendance status">
+                <button type="button" class="segmented-btn active" data-status="ALL">All</button>
+                <button type="button" class="segmented-btn" data-status="UNMARKED">Unmarked</button>
+                <button type="button" class="segmented-btn" data-status="PRESENT">Present</button>
+                <button type="button" class="segmented-btn" data-status="ABSENT">Absent</button>
+                <button type="button" class="segmented-btn" data-status="LATE">Late</button>
+              </div>
+            </div>
+
+            <div class="table-scroll" id="attendanceTableWrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Course &amp; Section</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Mark / Edit Attendance</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" id="attendanceEmptyState" hidden>
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </div>
+              <div class="empty-title" id="attendanceEmptyTitle">No student records found</div>
+              <p class="empty-desc" id="attendanceEmptyDesc">
+                Import a CSV file of students before marking daily attendance.
+              </p>
+              <a href="import.html" class="btn btn-primary btn-sm" id="attendanceEmptyActionBtn">Import CSV</a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard · Student Attendance Monitoring System</title>
+    <meta
+      name="description"
+      content="Student Attendance Monitoring System dashboard displaying live attendance statistics, daily summary, and recent activity."
+    />
+    <meta property="og:title" content="Student Attendance Monitoring System" />
+    <meta
+      property="og:description"
+      content="Manage student rosters, track daily attendance, and generate printable CSV attendance reports."
+    />
+    <meta property="og:type" content="website" />
+    <script>
+      try {
+        var sess = JSON.parse(localStorage.getItem('sams_session') || 'null');
+        if (!sess || !sess.authenticated) {
+          window.location.replace('login.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="dashboard">
+    <div class="app-shell">
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Attendance Monitor</div>
+            <div class="brand-subtitle">Academic Registry</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Workspace</div>
+          <a href="index.html" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="students.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Students</span>
+          </a>
+          <a href="attendance.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Attendance</span>
+          </a>
+          <a href="reports.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            <span>Reports</span>
+          </a>
+          <a href="import.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Import CSV</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div>
+            <div class="sidebar-footer-title" id="sidebarUserLabel">Signed in as admin</div>
+            <div>Saved automatically in browser storage</div>
+          </div>
+          <button type="button" class="btn-logout" id="logoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle navigation menu">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-title-group">
+              <div class="topbar-title">Dashboard Overview</div>
+              <div class="topbar-breadcrumb">
+                <span>Student Attendance Monitoring System</span>
+                <span aria-hidden="true">/</span>
+                <span>Dashboard</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="live-clock" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span id="liveClock" class="mono">--</span>
+            </div>
+            <a href="attendance.html" class="btn btn-accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+              <span>Take Attendance</span>
+            </a>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-heading">Today's Attendance Overview</h1>
+              <p class="page-subheading" id="dashboardDateLabel">Loading current schedule...</p>
+            </div>
+            <div class="page-actions">
+              <a href="students.html" class="btn btn-secondary">Manage Students</a>
+              <a href="reports.html" class="btn btn-primary">View Reports</a>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <section class="kpi-grid" aria-label="Attendance Key Metrics">
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Students</span>
+                <span class="kpi-icon navy" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiTotalStudents">0</div>
+              <div class="kpi-meta" id="kpiTotalMeta">Registered in roster</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Present Today</span>
+                <span class="kpi-icon present" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                    <polyline points="22 4 12 14.01 9 11.01" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiPresentToday">0</div>
+              <div class="kpi-meta" id="kpiPresentMeta">0% of roster</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Absent Today</span>
+                <span class="kpi-icon absent" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiAbsentToday">0</div>
+              <div class="kpi-meta" id="kpiAbsentMeta">0% of roster</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Late Today</span>
+                <span class="kpi-icon late" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiLateToday">0</div>
+              <div class="kpi-meta" id="kpiLateMeta">0% of roster</div>
+            </article>
+          </section>
+
+          <!-- Statistics Chart & Attendance Summary -->
+          <section class="dashboard-grid">
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Attendance Statistics Chart</h2>
+                  <p class="card-subtitle">Daily attendance breakdown across recent sessions</p>
+                </div>
+                <div class="chart-controls" id="chartRangeGroup" role="group" aria-label="Chart timeframe">
+                  <button type="button" class="segmented-btn active" data-range="7">7 Days</button>
+                  <button type="button" class="segmented-btn" data-range="14">14 Days</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="chart-legend">
+                  <span class="chart-legend-item"><span class="swatch present"></span> Present</span>
+                  <span class="chart-legend-item"><span class="swatch late"></span> Late</span>
+                  <span class="chart-legend-item"><span class="swatch absent"></span> Absent</span>
+                </div>
+                <div class="chart-wrapper">
+                  <svg id="attendanceChartSvg" class="chart-svg" role="img" aria-label="Attendance statistics bar chart"></svg>
+                  <div id="chartTooltip" class="chart-tooltip" role="status"></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Today's Attendance Summary</h2>
+                  <p class="card-subtitle">Completion &amp; attendance rate</p>
+                </div>
+              </div>
+              <div class="card-body summary-stack">
+                <div>
+                  <div class="rate-banner">
+                    <span class="rate-figure tabular-nums" id="summaryRate">0%</span>
+                    <span class="rate-caption" id="summaryCaption">0 of 0 marked</span>
+                  </div>
+                </div>
+
+                <div class="progress-track" aria-label="Daily attendance distribution">
+                  <div class="progress-segment present" id="barPresent" style="width: 0%"></div>
+                  <div class="progress-segment late" id="barLate" style="width: 0%"></div>
+                  <div class="progress-segment absent" id="barAbsent" style="width: 0%"></div>
+                </div>
+
+                <div class="breakdown-list">
+                  <div class="breakdown-row">
+                    <span class="breakdown-label"><span class="swatch present"></span>Present</span>
+                    <span class="breakdown-values" id="breakdownPresent">0 students</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label"><span class="swatch late"></span>Late</span>
+                    <span class="breakdown-values" id="breakdownLate">0 students</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label"><span class="swatch absent"></span>Absent</span>
+                    <span class="breakdown-values" id="breakdownAbsent">0 students</span>
+                  </div>
+                  <div class="breakdown-row">
+                    <span class="breakdown-label"><span class="swatch unmarked"></span>Not Yet Marked</span>
+                    <span class="breakdown-values" id="breakdownUnmarked">0 students</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Recent Attendance Activity -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Attendance Activity</h2>
+                <p class="card-subtitle">Latest recorded student attendance entries</p>
+              </div>
+              <a href="attendance.html" class="btn btn-secondary btn-sm">Open Attendance Log</a>
+            </div>
+            <div class="table-scroll" id="recentTableWrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Course &amp; Section</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th class="text-right">Recorded Time</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="recentEmptyState" hidden>
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </div>
+              <div class="empty-title">No attendance activity yet</div>
+              <p class="empty-desc">Once you mark student attendance, the most recent entries will appear here.</p>
+              <a href="attendance.html" class="btn btn-primary btn-sm">Mark Attendance</a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

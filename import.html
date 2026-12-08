@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Import CSV · Student Attendance Monitoring System</title>
+    <meta
+      name="description"
+      content="Upload a CSV file to import and validate student records into the Student Attendance Monitoring System."
+    />
+    <script>
+      try {
+        var sess = JSON.parse(localStorage.getItem('sams_session') || 'null');
+        if (!sess || !sess.authenticated) {
+          window.location.replace('login.html');
+        }
+      } catch (e) {
+        window.location.replace('login.html');
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body data-page="import">
+    <div class="app-shell">
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Attendance Monitor</div>
+            <div class="brand-subtitle">Academic Registry</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Workspace</div>
+          <a href="index.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9" rx="1" />
+              <rect x="14" y="3" width="7" height="5" rx="1" />
+              <rect x="14" y="12" width="7" height="9" rx="1" />
+              <rect x="3" y="16" width="7" height="5" rx="1" />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="students.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Students</span>
+          </a>
+          <a href="attendance.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Attendance</span>
+          </a>
+          <a href="reports.html" class="nav-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            <span>Reports</span>
+          </a>
+          <a href="import.html" class="nav-link active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Import CSV</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div>
+            <div class="sidebar-footer-title" id="sidebarUserLabel">Signed in as admin</div>
+            <div>Saved automatically in browser storage</div>
+          </div>
+          <button type="button" class="btn-logout" id="logoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-wrapper">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Toggle navigation menu">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <div class="topbar-title-group">
+              <div class="topbar-title">Import CSV</div>
+              <div class="topbar-breadcrumb">
+                <span>Student Attendance Monitoring System</span>
+                <span aria-hidden="true">/</span>
+                <span>Import CSV</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <div class="live-clock" aria-live="polite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span id="liveClock" class="mono">--</span>
+            </div>
+            <a href="students.html" class="btn btn-secondary">View Students</a>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <div class="page-header">
+            <div>
+              <h1 class="page-heading">Import Student Records</h1>
+              <p class="page-subheading">Upload your CSV file to register student information into the system.</p>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn btn-secondary" id="downloadSampleCsvBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Download Template CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- CSV Upload Card -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Upload CSV File</h2>
+                <p class="card-subtitle">Only .csv files with required student columns are accepted.</p>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+
+              <div
+                id="csvDropZone"
+                class="dropzone"
+                tabindex="0"
+                role="button"
+                aria-label="Drag and drop a CSV file here or browse files"
+              >
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="dropzone-title">Drag and drop your CSV file here</div>
+                <p class="dropzone-subtitle">or click below to select a .csv file from your computer</p>
+                <button type="button" class="btn btn-accent" id="browseCsvBtn">Browse Files</button>
+              </div>
+
+              <div class="csv-columns-hint">
+                <div>
+                  <strong>Expected columns:</strong>
+                  <span class="mono">Student ID, Full Name, Course, Year Level, Section</span>
+                </div>
+                <span class="cell-muted">Duplicate Student IDs are automatically flagged and skipped</span>
+              </div>
+
+              <div id="selectedFileBar" class="file-meta-bar" hidden>
+                <div class="file-meta-info">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-500); flex-shrink: 0;">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <div>
+                    <div class="file-meta-name" id="selectedFileName">students.csv</div>
+                    <div class="cell-muted" id="selectedFileMeta" style="font-size: 12.5px;">0 rows detected</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="clearSelectedFileBtn">Remove File</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- CSV Preview Table Card -->
+          <section class="card" id="csvPreviewCard" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">CSV Data Preview</h2>
+                <p class="card-subtitle" id="previewSummaryText">Review parsed student rows before importing.</p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Course</th>
+                    <th>Year Level</th>
+                    <th>Section</th>
+                    <th>Validation Status</th>
+                  </tr>
+                </thead>
+                <tbody id="csvPreviewBody"></tbody>
+              </table>
+            </div>
+
+            <div class="import-actions">
+              <span class="cell-muted tabular-nums" id="importReadyCountText">0 valid records ready to import</span>
+              <div class="import-action-buttons">
+                <button type="button" class="btn btn-secondary" id="cancelCsvImportBtn">Cancel</button>
+                <button type="button" class="btn btn-primary" id="importCsvConfirmBtn" disabled>Import Students</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+          <h2 class="modal-title" id="confirmTitle">Confirm Import</h2>
+          <button type="button" class="modal-close" id="closeConfirmBtn" aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage" class="cell-muted">Are you sure you want to import these student records?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelConfirmBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="proceedConfirmBtn">Import Students</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
